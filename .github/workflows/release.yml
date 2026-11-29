@@ -94,7 +94,7 @@ jobs:
           fi
 
       - name: Upload target artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: dist-${{ matrix.target }}
           path: dist/*
