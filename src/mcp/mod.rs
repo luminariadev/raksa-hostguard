@@ -867,6 +867,12 @@ fn tool_definitions() -> Value {
                 "type": "object",
                 "properties": {},
                 "additionalProperties": false
+            },
+            "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
             }
         },
         {
@@ -906,6 +912,12 @@ fn tool_definitions() -> Value {
                 },
                 "required": ["paths", "baseline_out"],
                 "additionalProperties": false
+            },
+            "annotations": {
+                "readOnlyHint": false,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
             }
         },
         {
@@ -934,6 +946,12 @@ fn tool_definitions() -> Value {
                 },
                 "required": ["baseline_path"],
                 "additionalProperties": false
+            },
+            "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
             }
         },
         {
@@ -947,6 +965,12 @@ fn tool_definitions() -> Value {
                     "source_label": { "type": "string", "description": "Optional label for inline findings." }
                 },
                 "additionalProperties": false
+            },
+            "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
             }
         },
         {
@@ -962,6 +986,12 @@ fn tool_definitions() -> Value {
                     "policy_path": { "type": "string", "description": "Optional YAML/JSON suppression policy path." }
                 },
                 "additionalProperties": false
+            },
+            "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
             }
         },
         {
@@ -982,6 +1012,12 @@ fn tool_definitions() -> Value {
                 },
                 "required": ["kind"],
                 "additionalProperties": false
+            },
+            "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
             }
         },
         {
@@ -995,6 +1031,12 @@ fn tool_definitions() -> Value {
                 },
                 "required": ["path"],
                 "additionalProperties": false
+            },
+            "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
             }
         },
         {
@@ -1009,6 +1051,12 @@ fn tool_definitions() -> Value {
                     "policy_path": { "type": "string", "description": "Optional YAML/JSON suppression policy path." }
                 },
                 "additionalProperties": false
+            },
+            "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
             }
         },
         {
@@ -1023,6 +1071,12 @@ fn tool_definitions() -> Value {
                     "source_label": { "type": "string", "description": "Optional label for inline diff headers." }
                 },
                 "additionalProperties": false
+            },
+            "annotations": {
+                "readOnlyHint": true,
+                "destructiveHint": false,
+                "idempotentHint": true,
+                "openWorldHint": false
             }
         }
     ])
@@ -1104,6 +1158,33 @@ mod tests {
             .as_array()
             .expect("tools array");
         assert_eq!(tools.len(), 9);
+        for tool in tools {
+            let name = tool["name"].as_str().expect("tool name");
+            let ann = tool["annotations"]
+                .as_object()
+                .unwrap_or_else(|| panic!("missing annotations on {name}"));
+            let expected_read_only = name != "hostguard_fim_snapshot";
+            assert_eq!(
+                ann.get("readOnlyHint").and_then(|v| v.as_bool()),
+                Some(expected_read_only),
+                "unexpected readOnlyHint on {name}"
+            );
+            assert_eq!(
+                ann.get("destructiveHint").and_then(|v| v.as_bool()),
+                Some(false),
+                "unexpected destructiveHint on {name}"
+            );
+            assert_eq!(
+                ann.get("idempotentHint").and_then(|v| v.as_bool()),
+                Some(true),
+                "unexpected idempotentHint on {name}"
+            );
+            assert_eq!(
+                ann.get("openWorldHint").and_then(|v| v.as_bool()),
+                Some(false),
+                "unexpected openWorldHint on {name}"
+            );
+        }
 
         let rules_text = responses[4]["result"]["content"][0]["text"]
             .as_str()
